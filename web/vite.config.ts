@@ -42,7 +42,7 @@ export default defineConfig({
       // El registro se hace a mano en src/main.tsx para que el catálogo público
       // (vitrina.html) no instale la aplicación en el teléfono de las clientas.
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'favicon-96.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'ZAPATONGT · Inventario y ventas',
         short_name: 'ZAPATONGT',
@@ -55,7 +55,7 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
