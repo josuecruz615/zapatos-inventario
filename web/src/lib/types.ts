@@ -112,6 +112,31 @@ export type ItemCarrito = {
   maximo: number
 }
 
+/** Foto del catálogo para clientes (1 portada, 2 izquierdo, 3 derecho, 4 abajo). */
+export type ProductoFoto = { producto_id: number; orden: number; url: string }
+
+/** Enlace privado para que una clienta vea lo disponible en ciertas tallas. */
+export type Catalogo = {
+  id: number
+  token: string
+  tallas: number[]
+  mostrar_precio: boolean
+  etiqueta: string | null
+  expira_at: string
+  revocado_at: string | null
+  vistas: number
+  ultima_vista_at: string | null
+  created_at: string
+}
+
+/** Lo único que recibe la página pública. */
+export type CatalogoPublico = {
+  tallas: number[]
+  mostrar_precio: boolean
+  expira: string
+  productos: { ref: number; nombre: string; marca: string; codigo: string; tallas: number[]; precio?: number; fotos: string[] }[]
+}
+
 export type ResumenConteo = {
   tallas_revisadas: number; con_mas: number; con_menos: number; correctas: number; pares_antes: number; pares_despues: number
 }

@@ -11,8 +11,9 @@ import { useActualizarProducto, useEliminarProducto, useGuardarTallas, useMovimi
 import type { Movimiento, Producto } from '@/lib/types'
 import { compartir, fotoComoArchivo } from '@/lib/dispositivo'
 import { cn, fecha, fechaHora, mensajeError, q, talla } from '@/lib/utils'
+import { FotosProducto } from '../catalogo/FotosProducto'
 
-type Pestana = 'existencias' | 'historial' | 'ventas'
+type Pestana = 'existencias' | 'historial' | 'ventas' | 'fotos'
 
 export function ProductoDetalle({ producto, onClose, onEditar }: {
   producto: Producto | null; onClose: () => void; onEditar: (id: number) => void
@@ -73,7 +74,7 @@ ${disponibles.length ? `Tallas disponibles: ${disponibles.join(', ')}` : 'Agotad
   const item = 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-highlighted:bg-muted [&_svg]:size-4'
 
   return (
-    <Sheet open onOpenChange={(v) => !v && onClose()} title={p.nombre} description={`${p.marca} · ${p.codigo}`}>
+    <Sheet open onOpenChange={(v) => !v && onClose()} title={p.nombre} description={`${p.marca} · ${p.codigo} · Ref. ${p.id}`}>
       <div className="grid gap-5">
         <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
           <FotoProducto src={p.imagen_url} alt={p.nombre} className="aspect-[4/3] w-full rounded-xl sm:aspect-square" />
@@ -111,12 +112,13 @@ ${disponibles.length ? `Tallas disponibles: ${disponibles.join(', ')}` : 'Agotad
           </div>
         </div>
 
-        <Segmented value={pestana} onChange={setPestana} className="w-full [&>button]:flex-1"
-          options={[{ value: 'existencias', label: 'Existencias' }, { value: 'historial', label: 'Movimientos' }, { value: 'ventas', label: 'Ventas' }]} />
+        <Segmented value={pestana} onChange={setPestana} className="w-full [&>button]:flex-1 [&>button]:px-1.5"
+          options={[{ value: 'existencias', label: 'Existencias' }, { value: 'historial', label: 'Movimientos' }, { value: 'ventas', label: 'Ventas' }, { value: 'fotos', label: 'Fotos' }]} />
 
         {pestana === 'existencias' && <EditorExistencias key={p.id + p.updated_at + p.existencia_total} producto={p} />}
         {pestana === 'historial' && <Historial productoId={p.id} />}
         {pestana === 'ventas' && <VentasProducto productoId={p.id} />}
+        {pestana === 'fotos' && <FotosProducto producto={p} />}
       </div>
     </Sheet>
   )

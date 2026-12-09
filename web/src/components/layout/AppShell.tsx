@@ -1,6 +1,6 @@
 import * as DM from '@radix-ui/react-dropdown-menu'
 import {
-  ChartNoAxesCombined, Footprints, LogOut, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
+  ChartNoAxesCombined, Footprints, Link2, LogOut, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -14,6 +14,7 @@ const enlaces = [
   { to: '/ventas', label: 'Ventas', icon: Receipt, end: true },
   { to: '/inventario', label: 'Inventario', icon: Package },
   { to: '/clientes', label: 'Clientes', icon: Users },
+  { to: '/catalogo', label: 'Catálogo', icon: Link2 },
 ]
 
 function useTema() {
@@ -113,7 +114,7 @@ export function AppShell() {
       {/* Navegación inferior (celular) */}
       {!enVenta && (
         <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/90 backdrop-blur lg:hidden">
-          <div className="px-safe grid h-16 grid-cols-5">
+          <div className="px-safe grid h-16 grid-cols-6">
             {enlaces.map(({ to, label, icon: Icon, end }) => to === '/ventas/nueva' ? (
               <button key={to} type="button" onClick={() => navegar(to)} aria-label="Nueva venta" className="grid cursor-pointer place-items-center">
                 <span className="grid size-12 -translate-y-3 place-items-center rounded-2xl bg-accent text-accent-foreground shadow-lg shadow-accent/30">

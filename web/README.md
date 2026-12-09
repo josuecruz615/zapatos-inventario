@@ -20,6 +20,8 @@ Aplicación de inventario, ventas y clientes. Usa la base nueva de Supabase (ver
 | `/ventas/:id/editar` | Edita productos, cantidades, cliente, fecha, total y nota; el inventario se ajusta solo con la diferencia. |
 | `/inventario/validar` | Validar inventario por marca, talla por talla: marcar lo encontrado (botón "Hay n" si coincide), terminar cada talla (lo no contado queda en 0), revisar diferencias y cerrar. El avance se guarda y se puede seguir desde otro teléfono. |
 | `/clientes` | Lista con búsqueda por nombre o teléfono, orden por mejores clientes o recientes, filtro "con problemas". Detalle con llamar/WhatsApp, historial y totales. | **Pegar de WhatsApp**: pega uno o varios mensajes y se detectan nombre, teléfono y dirección (reglas propias, sin IA externa; `src/lib/parsearCliente.ts`); avisa si el teléfono o el nombre ya existen. El formulario de cliente (también al vender) tiene "Llenar con un mensaje copiado". |
+| `/catalogo` | **Catálogo para clientes**: eliges la talla que te pidieron (una o varias), cuánto dura el enlace (2, 4 o 6 horas; la base no acepta más) y si muestra precios; se crea un enlace privado y se copia para pegarlo en el chat. Lista de enlaces con cuántas veces se abrieron, copiar, compartir, ver y desactivar. **Subir fotos**: eliges la carpeta `fotos` y cada `CODIGO n vista.jpg` de las carpetas `publicaciones` se asigna sola a su modelo. En el detalle de cada producto, pestaña **Fotos** para cambiarlas una por una. |
+| `/c/<token>` | Lo que abre la clienta (`vitrina.html`, página aparte de la aplicación): fotos deslizables, nombre, marca, código y talla. Solo aparecen los modelos con existencia que tienen sus 4 fotos. Sin costos, cantidades ni acceso a nada más. |
 
 ## Uso local
 ```powershell

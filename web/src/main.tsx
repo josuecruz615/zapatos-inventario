@@ -3,6 +3,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Link, RouterProvider, useRouteError } from 'react-router'
 import { Toaster } from 'sonner'
+import { registerSW } from 'virtual:pwa-register'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppShell } from './components/layout/AppShell'
@@ -16,9 +17,12 @@ const Inventario = lazy(() => import('./features/inventario/Inventario'))
 const Ventas = lazy(() => import('./features/ventas/Ventas'))
 const NuevaVenta = lazy(() => import('./features/ventas/NuevaVenta'))
 const EditarVenta = lazy(() => import('./features/ventas/EditarVenta'))
+const Catalogo = lazy(() => import('./features/catalogo/Catalogo'))
 const Clientes = lazy(() => import('./features/clientes/Clientes'))
 const ValidarMarcas = lazy(() => import('./features/validacion/ValidarMarcas'))
 const Conteo = lazy(() => import('./features/validacion/Conteo'))
+
+registerSW({ immediate: true })
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +68,7 @@ const router = createBrowserRouter([
         { path: 'ventas/nueva', element: conSuspense(<NuevaVenta />) },
         { path: 'ventas/:id/editar', element: conSuspense(<EditarVenta />) },
         { path: 'clientes', element: conSuspense(<Clientes />) },
+        { path: 'catalogo', element: conSuspense(<Catalogo />) },
         { path: '*', element: <ErrorPagina /> },
       ] },
     ],

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BUCKET_FOTOS, supabase } from './supabase'
 import type {
-  Cliente, Conteo, ConteoLinea, ConteoTalla, ItemCarrito, Movimiento, PreviaConteo, Producto, ResumenConteo, ResumenMes, Venta, VentaItem, VentasPorProducto,
+  Catalogo, Cliente, Conteo, ConteoLinea, ProductoFoto, ConteoTalla, ItemCarrito, Movimiento, PreviaConteo, Producto, ResumenConteo, ResumenMes, Venta, VentaItem, VentasPorProducto,
 } from './types'
 
 /** PostgREST devuelve máximo 1000 filas por consulta: esta función pagina hasta traer todo. */
@@ -192,16 +192,120 @@ async function comprimirImagen(archivo: File): Promise<Blob> {
   }
 }
 
-export async function subirFoto(archivo: File, codigo: string): Promise<string> {
+/** Sube la foto (comprimida) a `rutaSinExt` + extensión y devuelve su dirección pública. */
+async function subirArchivo(archivo: File, rutaSinExt: string): Promise<string> {
   const blob = await comprimirImagen(archivo)
   const ext = blob.type === 'image/webp' ? 'webp' : (archivo.name.split('.').pop() || 'jpg').toLowerCase()
-  const limpio = codigo.toUpperCase().replace(/[^A-Z0-9-]/g, '_') || 'PRODUCTO'
-  const ruta = `productos/${limpio}-${Date.now()}.${ext}`
+  const ruta = `${rutaSinExt}.${ext}`
   const { error } = await supabase.storage.from(BUCKET_FOTOS).upload(ruta, blob, {
     cacheControl: '31536000', upsert: false, contentType: blob.type || archivo.type,
   })
   if (error) throw error
   return supabase.storage.from(BUCKET_FOTOS).getPublicUrl(ruta).data.publicUrl
+}
+
+export async function subirFoto(archivo: File, codigo: string): Promise<string> {
+  const limpio = codigo.toUpperCase().replace(/[^A-Z0-9-]/g, '_') || 'PRODUCTO'
+  return subirArchivo(archivo, `productos/${limpio}-${Date.now()}`)
+}
+
+// ---------------------------------------------------------------- Catálogo para clientes
+export const clavesCatalogo = {
+  enlaces: ['catalogos'] as const,
+  fotos: ['producto-fotos'] as const,
+}
+
+/** Fotos del catálogo de todos los productos, agrupadas por producto y en orden. */
+export function useFotosCatalogo() {
+  return useQuery({
+    queryKey: clavesCatalogo.fotos,
+    queryFn: async () => {
+      const filas = await traerTodo<ProductoFoto>((a, b) =>
+        supabase.from('producto_fotos').select('producto_id, orden, url').order('producto_id').order('orden').range(a, b) as never)
+      const mapa = new Map<number, ProductoFoto[]>()
+      for (const f of filas) mapa.set(f.producto_id, [...(mapa.get(f.producto_id) ?? []), f])
+      return mapa
+    },
+  })
+}
+
+const rutaEnBucket = (url: string) => url.split(`/object/public/${BUCKET_FOTOS}/`)[1]
+
+/** Borra del almacenamiento una foto del catálogo que ya no se usa (si falla, no pasa nada). */
+async function borrarArchivoCatalogo(url: string | undefined) {
+  const ruta = url && rutaEnBucket(url)
+  if (ruta?.startsWith('catalogo/')) await supabase.storage.from(BUCKET_FOTOS).remove([decodeURIComponent(ruta)]).catch(() => {})
+}
+
+/**
+ * Guarda la foto número `orden` de un producto. El archivo se sube con un nombre al azar
+ * para que la dirección no revele el código ni la marca.
+ */
+export async function guardarFotoCatalogo(productoId: number, orden: number, archivo: File, anterior?: string) {
+  const url = await subirArchivo(archivo, `catalogo/${crypto.randomUUID()}`)
+  const { error } = await supabase.from('producto_fotos')
+    .upsert({ producto_id: productoId, orden, url }, { onConflict: 'producto_id,orden' })
+  if (error) {
+    await borrarArchivoCatalogo(url)
+    throw error
+  }
+  await borrarArchivoCatalogo(anterior)
+}
+
+export async function quitarFotoCatalogo(foto: ProductoFoto) {
+  const { error } = await supabase.from('producto_fotos').delete().eq('producto_id', foto.producto_id).eq('orden', foto.orden)
+  if (error) throw error
+  await borrarArchivoCatalogo(foto.url)
+}
+
+export function useCatalogos() {
+  return useQuery({
+    queryKey: clavesCatalogo.enlaces,
+    queryFn: async (): Promise<Catalogo[]> => {
+      const { data, error } = await supabase.from('catalogos').select('*').order('created_at', { ascending: false }).limit(200)
+      if (error) throw error
+      return (data ?? []).map((c) => ({ ...c, tallas: (c.tallas ?? []).map(Number), vistas: n(c.vistas) })) as Catalogo[]
+    },
+    refetchInterval: 60_000,
+  })
+}
+
+export function useCrearCatalogo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (d: { tallas: number[]; mostrarPrecio: boolean; etiqueta: string; horas: number }): Promise<Catalogo> => {
+      const { data, error } = await supabase.from('catalogos').insert({
+        tallas: d.tallas, mostrar_precio: d.mostrarPrecio, etiqueta: d.etiqueta.trim() || null,
+        expira_at: new Date(Date.now() + d.horas * 3_600_000).toISOString(),
+      }).select().single()
+      if (error) throw error
+      return { ...data, tallas: data.tallas.map(Number) } as Catalogo
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: clavesCatalogo.enlaces }),
+  })
+}
+
+/** Desactiva el enlace: deja de funcionar al instante para quien lo tenga. */
+export function useRevocarCatalogo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await supabase.from('catalogos').update({ revocado_at: new Date().toISOString() }).eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: clavesCatalogo.enlaces }),
+  })
+}
+
+export function useEliminarCatalogo() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await supabase.from('catalogos').delete().eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: clavesCatalogo.enlaces }),
+  })
 }
 
 // ---------------------------------------------------------------- Clientes

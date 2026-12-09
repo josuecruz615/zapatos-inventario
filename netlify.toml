@@ -49,6 +49,12 @@
   to = "/clientes"
   status = 301
 
+# Catálogo para clientes: página aparte, sin la aplicación de inventario
+[[redirects]]
+  from = "/c/*"
+  to = "/vitrina.html"
+  status = 200
+
 # Aplicación de una sola página: todas las rutas cargan index.html
 [[redirects]]
   from = "/*"
@@ -65,10 +71,25 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# Catálogo para clientes: fuera de buscadores, sin rastro al salir y solo puede
+# hablar con Supabase (fotos y la función pública).
+[[headers]]
+  for = "/c/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Cache-Control = "no-store"
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://pmdnbjorfimihsyxmfzh.supabase.co; connect-src https://pmdnbjorfimihsyxmfzh.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/vitrina.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
 [[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
+    Strict-Transport-Security = "max-age=31536000"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(self), microphone=(), geolocation=()"

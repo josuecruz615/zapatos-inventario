@@ -39,6 +39,9 @@ Las existencias y las ventas **solo** cambian por estas funciones; la escritura 
 6. `..._ajustes_revision.sql` — vistas solo lectura, vistas de reportes, mensaje claro para total negativo y protección para no volver a copiar los datos viejos encima de trabajo nuevo (`private.migrar_desde_legacy(p_forzar => true)` para forzar).
 7. `..._tablas_viejas_solo_lectura.sql` — tras publicar la interfaz nueva, las tablas en MAYÚSCULAS quedan en solo lectura.
 8. `..._validacion_inventario.sql` + `..._validacion_hora_exacta.sql` — validación de inventario por marca, talla por talla (`conteos`, `conteo_tallas`, `conteo_lineas`, vista `v_conteos`; funciones `iniciar_conteo`, `registrar_conteo`, `marcar_talla_conteo`, `previa_conteo`, `cerrar_conteo`, `cancelar_conteo`). Al cerrar: existencia = contado + movimientos posteriores al conteo; lo no contado en una talla terminada queda en 0.
+9. `..._catalogo_clientes.sql` — catálogo para clientes: `producto_fotos` (las 4 fotos de cada modelo), `catalogos` (enlaces con token secreto, vencimiento y desactivación) y `catalogo_publico(token)`, la **única** función que puede llamar alguien sin sesión: devuelve solo referencia, fotos y talla (y precio si el enlace lo permite) de los modelos activos con existencia. Además, el bucket de fotos ya no se puede listar sin sesión.
+10. `..._catalogo_solo_4_fotos_y_horas.sql` — el catálogo público solo devuelve modelos con sus 4 fotos; los enlaces duran 6 horas como máximo (2 por defecto); las tablas y la función del sistema anterior quedan sin permisos para la API.
+11. `..._catalogo_con_nombre_marca_codigo.sql` — el catálogo público también devuelve nombre, marca y código de cada modelo.
 
 Los nombres de archivo coinciden con las versiones registradas en Supabase (aplicadas el 2026-11-26). Datos copiados ese mismo día.
 

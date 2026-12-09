@@ -76,7 +76,7 @@ export default function Inventario() {
     const cant = cantidad === '' ? null : Number(cantidad)
     const res = (data ?? []).filter((p) => {
       if (estado === 'inactivos' ? p.activo : !p.activo) return false
-      if (texto && !normalizar(`${p.codigo} ${p.nombre} ${p.marca}`).includes(texto)) return false
+      if (texto && !normalizar(`${p.codigo} ${p.nombre} ${p.marca} ref${p.id} #${p.id}`).includes(texto)) return false
       if (marcas.length && !marcas.includes(p.marca)) return false
       const relevantes = tallas.length ? p.tallas.filter((t) => tallas.includes(t.talla)) : p.tallas
       if (tallas.length && !relevantes.length) return false
@@ -204,7 +204,7 @@ export default function Inventario() {
 
       <div className="grid gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <SearchInput value={busqueda} onChange={(v) => set({ q: v })} placeholder="Buscar por código, nombre o marca" className="min-w-60 flex-1" />
+          <SearchInput value={busqueda} onChange={(v) => set({ q: v })} placeholder="Buscar por código, nombre, marca o #referencia" className="min-w-60 flex-1" />
           <Button variant={verFiltros ? 'primary' : 'outline'} onClick={() => setVerFiltros((v) => !v)}>
             <SlidersHorizontal /> Filtros {activosFiltros > 0 && <Badge tone="accent" className="bg-accent text-accent-foreground">{activosFiltros}</Badge>}
           </Button>
