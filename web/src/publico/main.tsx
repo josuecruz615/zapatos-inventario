@@ -1,7 +1,7 @@
 // Página pública del catálogo (lo que abre la clienta con su enlace).
 // Va aparte de la aplicación: no carga inventario, ventas ni inicio de sesión.
 // Solo llama a la función catalogo_publico(token), que devuelve fotos, nombre, marca, código y talla.
-import { ChevronLeft, ChevronRight, Footprints, LinkIcon, MessageCircle, Truck, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, LinkIcon, MessageCircle, Truck, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { SUPABASE_KEY, SUPABASE_URL } from '@/lib/config'
@@ -152,12 +152,9 @@ function Pagina() {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-6xl px-4 pb-28 sm:px-6">
       <header className="pt-safe">
-        <div className="flex items-center gap-2.5 py-4">
-          <div className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Footprints className="size-5" /></div>
-          <div className="leading-tight">
-            <p className="text-sm font-bold tracking-tight">ZAPATON GT</p>
-            <p className="text-xs text-muted-foreground">@zapatongt</p>
-          </div>
+        <div className="flex items-center justify-between gap-3 py-4">
+          <img src="/logo-zapatongt.png" alt="ZAPATON GT" width={1200} height={292} className="h-11 w-auto sm:h-12 dark:invert" />
+          <p className="text-xs text-muted-foreground">@zapatongt</p>
         </div>
       </header>
 

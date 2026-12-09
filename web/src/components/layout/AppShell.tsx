@@ -1,6 +1,6 @@
 import * as DM from '@radix-ui/react-dropdown-menu'
 import {
-  ChartNoAxesCombined, Footprints, Link2, LogOut, ShieldCheck, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
+  ChartNoAxesCombined, Link2, LogOut, ShieldCheck, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -35,14 +35,9 @@ function useTema() {
 
 function Marca() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-        <Footprints className="size-5" />
-      </div>
-      <div className="leading-tight">
-        <p className="text-sm font-bold tracking-tight">ZAPATONGT</p>
-        <p className="text-xs text-muted-foreground">Inventario y ventas</p>
-      </div>
+    <div className="grid gap-1">
+      <img src="/logo-zapatongt.png" alt="ZAPATON GT" width={1200} height={292} className="h-8 w-auto dark:invert" />
+      <p className="text-xs text-muted-foreground">Inventario y ventas</p>
     </div>
   )
 }

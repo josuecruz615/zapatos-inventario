@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Footprints } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/form'
@@ -29,10 +29,7 @@ export function Login() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="grid size-10 place-items-center rounded-xl bg-primary-foreground/10"><Footprints className="size-5" /></div>
-          <span className="text-lg font-bold tracking-tight">ZAPATONGT</span>
-        </div>
+        <img src="/logo-zapatongt.png" alt="ZAPATON GT" width={1200} height={292} className="h-11 w-auto self-start invert dark:invert-0" />
         <div className="relative z-10 grid max-w-md gap-4">
           <h1 className="text-4xl font-semibold tracking-tight text-balance">Tu inventario, tus ventas y tus clientes en un solo lugar.</h1>
           <p className="text-primary-foreground/70">Vende desde el celular, controla existencias por talla y mira cómo va el mes en segundos.</p>
@@ -44,7 +41,7 @@ export function Login() {
       <div className="pt-safe pb-safe flex items-center justify-center px-6 py-12">
         <form onSubmit={enviar} className="grid w-full max-w-sm gap-6">
           <div className="grid gap-2">
-            <div className="mb-4 grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground lg:hidden"><Footprints className="size-5" /></div>
+            <img src="/logo-zapatongt.png" alt="ZAPATON GT" width={1200} height={292} className="mb-4 h-10 w-auto justify-self-start lg:hidden dark:invert" />
             <h2 className="text-2xl font-semibold tracking-tight">Inicia sesión</h2>
             <p className="text-sm text-muted-foreground">Ingresa con el correo y la contraseña de tu cuenta.</p>
           </div>
