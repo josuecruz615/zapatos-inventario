@@ -10,7 +10,8 @@ import { useAuth } from './AuthProvider'
 
 function mensaje(e: unknown) {
   const m = (e as { message?: string } | null)?.message ?? String(e)
-  if (/invalid totp|code/i.test(m)) return 'Código incorrecto o vencido. Escribe el que aparece ahora en tu aplicación.'
+  if (/factor not found/i.test(m)) return 'Ese código QR ya no es válido. Genera uno nuevo y escanéalo otra vez.'
+  if (/invalid totp/i.test(m)) return 'Código incorrecto o vencido. Escribe el que aparece ahora en tu aplicación.'
   if (/rate|too many/i.test(m)) return 'Demasiados intentos. Espera un momento e intenta de nuevo.'
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Sin conexión. Revisa tu internet e intenta de nuevo.'
   return m
@@ -85,10 +86,11 @@ export function AjusteDosPasos({ open, onClose }: { open: boolean; onClose: () =
     const { data, error } = await supabase.auth.mfa.listFactors()
     if (error) { toast.error(mensaje(error)); setFactorId(null); return }
     setFactorId(data.totp.find((f) => f.status === 'verified')?.id ?? null)
+    // El QR ya mostrado se conserva al cerrar y abrir: si se generara otro, el teléfono quedaría con la clave vieja.
+    setAlta((a) => (a && data.all.some((f) => f.id === a.id && f.status !== 'verified') ? a : null))
   }
   useEffect(() => {
     if (!open) return
-    setAlta(null)
     setCodigo('')
     setFactorId(undefined)
     cargar()
@@ -117,9 +119,21 @@ export function AjusteDosPasos({ open, onClose }: { open: boolean; onClose: () =
       setAlta(null)
       setFactorId(alta.id)
     } catch (err) {
-      toast.error(mensaje(err))
+      const m = (err as { message?: string } | null)?.message ?? ''
+      if (/factor not found/i.test(m)) setAlta(null)
+      toast.error(/invalid totp/i.test(m)
+        ? 'Código incorrecto. Si ya habías escaneado antes, borra en tu teléfono el código anterior de ZAPATONGT y escanea el QR que ves ahora.'
+        : mensaje(err), { duration: 9000 })
       setCodigo('')
     } finally { setOcupado(false) }
+  }
+
+  async function otroQr() {
+    const ok = await confirmar({
+      titulo: '¿Generar un código QR nuevo?', confirmar: 'Generar',
+      mensaje: 'El QR actual dejará de servir. Antes de escanear el nuevo, borra en tu teléfono el código de ZAPATONGT que ya habías guardado.',
+    })
+    if (ok) { setCodigo(''); await empezar() }
   }
 
   async function quitar() {
@@ -156,13 +170,14 @@ export function AjusteDosPasos({ open, onClose }: { open: boolean; onClose: () =
           <form onSubmit={activar} className="grid gap-4">
             <ol className="grid list-decimal gap-1 pl-5 text-sm text-muted-foreground">
               <li>Abre Google Authenticator, Microsoft Authenticator o la app Contraseñas del iPhone.</li>
-              <li>Escanea este código (o escribe la clave a mano).</li>
+              <li>Escanea este código una sola vez (o escribe la clave a mano). Si ya tenías guardado un código de ZAPATONGT de un intento anterior, bórralo primero.</li>
               <li>Escribe aquí el código de 6 dígitos que te muestra.</li>
             </ol>
             <img src={alta.qr} alt="Código QR para la aplicación de autenticación" className="mx-auto size-48 rounded-xl bg-white p-2" />
             <p className="text-center text-xs break-all text-muted-foreground">Clave: <span className="font-mono text-foreground select-all">{alta.secreto}</span></p>
             <CampoCodigo value={codigo} onChange={setCodigo} autoFocus />
             <Button type="submit" loading={ocupado} disabled={codigo.length !== 6}>Activar</Button>
+            <Button variant="ghost" onClick={otroQr} disabled={ocupado}>Generar otro código QR</Button>
           </form>
         ) : (
           <div className="grid gap-4">
