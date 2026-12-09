@@ -61,8 +61,8 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // El catálogo público no pasa por la aplicación ni por su caché.
-        navigateFallbackDenylist: [/^\/c\//, /^\/vitrina\.html/],
-        globIgnores: ['vitrina.html', 'assets/vitrina-*'],
+        navigateFallbackDenylist: [/^\/c\//, /^\/vitrina\.html/, /^\/inicio\.html/],
+        globIgnores: ['vitrina.html', 'assets/vitrina-*', 'inicio.html', 'logo-zapatongt.png'],
         // Fotos de productos: se guardan en caché para que el catálogo cargue rápido.
         runtimeCaching: [
           {

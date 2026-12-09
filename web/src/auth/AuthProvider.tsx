@@ -8,6 +8,8 @@ type Estado = {
   sesion: Session | null
   /** null mientras se verifica. */
   esMiembro: boolean | null
+  /** La cuenta tiene verificación en dos pasos y esta sesión aún no ha escrito el código. null mientras se revisa. */
+  faltaCodigo: boolean | null
   ingresar: (correo: string, clave: string) => Promise<void>
   salir: () => Promise<void>
 }
@@ -19,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Session | null>(null)
   const [cargando, setCargando] = useState(true)
   const [esMiembro, setEsMiembro] = useState<boolean | null>(null)
+  const [faltaCodigo, setFaltaCodigo] = useState<boolean | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -33,8 +36,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [qc])
 
   const userId = sesion?.user.id
+  const token = sesion?.access_token
+  // Nivel de la sesión: con dos pasos activados, hasta escribir el código la base no deja ver nada.
   useEffect(() => {
-    if (!userId) { setEsMiembro(null); return }
+    if (!token) { setFaltaCodigo(null); return }
+    let vigente = true
+    supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
+      if (vigente) setFaltaCodigo(!!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2')
+    })
+    return () => { vigente = false }
+  }, [token])
+
+  useEffect(() => {
+    if (!userId || faltaCodigo !== false) { setEsMiembro(null); return }
     let vigente = true
     // Si ya se verificó antes en este dispositivo, entra de inmediato y se revalida en segundo plano.
     // (Es solo comodidad visual: la seguridad real la aplica la base de datos en cada consulta.)
@@ -52,12 +66,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setEsMiembro(data === true)
     })
     return () => { vigente = false }
-  }, [userId])
+  }, [userId, faltaCodigo])
 
   const valor: Estado = {
     cargando,
     sesion,
     esMiembro,
+    faltaCodigo,
     ingresar: async (correo, clave) => {
       const { error } = await supabase.auth.signInWithPassword({ email: correo.trim(), password: clave })
       if (error) throw error

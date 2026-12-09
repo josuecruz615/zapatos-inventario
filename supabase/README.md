@@ -42,6 +42,7 @@ Las existencias y las ventas **solo** cambian por estas funciones; la escritura 
 9. `..._catalogo_clientes.sql` — catálogo para clientes: `producto_fotos` (las 4 fotos de cada modelo), `catalogos` (enlaces con token secreto, vencimiento y desactivación) y `catalogo_publico(token)`, la **única** función que puede llamar alguien sin sesión: devuelve solo referencia, fotos y talla (y precio si el enlace lo permite) de los modelos activos con existencia. Además, el bucket de fotos ya no se puede listar sin sesión.
 10. `..._catalogo_solo_4_fotos_y_horas.sql` — el catálogo público solo devuelve modelos con sus 4 fotos; los enlaces duran 6 horas como máximo (2 por defecto); las tablas y la función del sistema anterior quedan sin permisos para la API.
 11. `..._catalogo_con_nombre_marca_codigo.sql` — el catálogo público también devuelve nombre, marca y código de cada modelo.
+12. `..._seguridad_dos_pasos_y_almacenamiento.sql` — `es_miembro()` exige el código de dos pasos (nivel aal2) a las cuentas que lo activaron; el bucket de fotos solo acepta imágenes de hasta 20 MB.
 
 Los nombres de archivo coinciden con las versiones registradas en Supabase (aplicadas el 2026-11-26). Datos copiados ese mismo día.
 

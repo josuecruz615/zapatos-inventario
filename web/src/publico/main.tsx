@@ -199,6 +199,14 @@ function Pagina() {
             La disponibilidad se actualiza sola: si un par se vende, deja de aparecer aquí.
             <br />Este enlace es temporal: funciona hasta las {fHora.format(new Date(datos.expira))}
           </p>
+          <footer className="grid gap-1 border-t border-border pt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
+            <p className="font-medium">© {new Date().getFullYear()} ZAPATON GT. Todos los derechos reservados.</p>
+            <p>
+              Las fotografías y el contenido de esta página son propiedad de ZAPATON GT. Queda prohibido copiarlas, descargarlas,
+              reproducirlas, publicarlas o usarlas con cualquier fin sin autorización previa y por escrito.
+              Este enlace es personal: no lo compartas.
+            </p>
+          </footer>
         </main>
       )}
 

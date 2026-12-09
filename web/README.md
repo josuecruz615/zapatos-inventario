@@ -23,6 +23,12 @@ Aplicación de inventario, ventas y clientes. Usa la base nueva de Supabase (ver
 | `/catalogo` | **Catálogo para clientes**: eliges la talla que te pidieron (una o varias), cuánto dura el enlace (2, 4 o 6 horas; la base no acepta más) y si muestra precios; se crea un enlace privado y se copia para pegarlo en el chat. Lista de enlaces con cuántas veces se abrieron, copiar, compartir, ver y desactivar. **Subir fotos**: eliges la carpeta `fotos` y cada `CODIGO n vista.jpg` de las carpetas `publicaciones` se asigna sola a su modelo. En el detalle de cada producto, pestaña **Fotos** para cambiarlas una por una. |
 | `/c/<token>` | Lo que abre la clienta (`vitrina.html`, página aparte de la aplicación): fotos deslizables, nombre, marca, código y talla. Solo aparecen los modelos con existencia que tienen sus 4 fotos. Sin costos, cantidades ni acceso a nada más. |
 
+## Dominios y seguridad
+- `zapatongt.com` → página pública (`public/inicio.html`) y catálogos `/c/<token>`. `app.zapatongt.com` → la aplicación. El desvío está en `netlify.toml` y en `public/arranque.js`.
+- Política de contenido (CSP) en todo el sitio: sin scripts dentro de las páginas (por eso `arranque.js` es un archivo aparte) y conexiones solo a este sitio y a Supabase. Si se agrega un servicio externo hay que permitirlo en `netlify.toml`.
+- Verificación en dos pasos: menú de usuario → "Verificación en dos pasos" (`src/auth/DosPasos.tsx`). La base la exige en `es_miembro()`.
+- `robots.txt` bloquea `/c/` y los rastreadores de IA; la aplicación lleva `noindex`.
+
 ## Uso local
 ```powershell
 cd web

@@ -1,0 +1,20 @@
+# Los enlaces de catálogo son privados y temporales; la aplicación no es pública.
+User-agent: *
+Disallow: /c/
+Disallow: /assets/
+Disallow: /vitrina.html
+
+# Rastreadores de entrenamiento de IA: nada.
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: PerplexityBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+Disallow: /

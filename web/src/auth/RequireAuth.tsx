@@ -3,15 +3,17 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/misc'
 import { useAuth } from './AuthProvider'
+import { CodigoDosPasos } from './DosPasos'
 import { Login } from './Login'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { cargando, sesion, esMiembro, salir } = useAuth()
+  const { cargando, sesion, esMiembro, faltaCodigo, salir } = useAuth()
 
-  if (cargando || (sesion && esMiembro === null)) {
+  if (cargando || (sesion && faltaCodigo === null) || (sesion && faltaCodigo === false && esMiembro === null)) {
     return <div className="grid min-h-dvh place-items-center"><Spinner className="size-7" /></div>
   }
   if (!sesion) return <Login />
+  if (faltaCodigo) return <CodigoDosPasos />
   if (!esMiembro) {
     return (
       <div className="grid min-h-dvh place-items-center px-6">

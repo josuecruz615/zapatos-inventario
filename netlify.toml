@@ -55,6 +55,14 @@
   to = "/vitrina.html"
   status = 200
 
+# zapatongt.com (lo que ven las clientas) muestra la página pública, no la aplicación.
+# La aplicación se abre desde app.zapatongt.com.
+[[redirects]]
+  from = "https://zapatongt.com/"
+  to = "/inicio.html"
+  status = 200
+  force = true
+
 # Aplicación de una sola página: todas las rutas cargan index.html
 [[redirects]]
   from = "/*"
@@ -80,6 +88,12 @@
     Cache-Control = "no-store"
     Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://pmdnbjorfimihsyxmfzh.supabase.co; connect-src https://pmdnbjorfimihsyxmfzh.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
+# Página pública de la raíz del dominio: estática, sin scripts.
+[[headers]]
+  for = "/inicio.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
 [[headers]]
   for = "/vitrina.html"
   [headers.values]
@@ -92,4 +106,9 @@
     X-Content-Type-Options = "nosniff"
     Strict-Transport-Security = "max-age=31536000"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Resource-Policy = "same-origin"
+    X-Permitted-Cross-Domain-Policies = "none"
+    # Política de contenido: solo código propio; datos y fotos solo de este sitio y de Supabase.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pmdnbjorfimihsyxmfzh.supabase.co; connect-src 'self' https://pmdnbjorfimihsyxmfzh.supabase.co wss://pmdnbjorfimihsyxmfzh.supabase.co; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"

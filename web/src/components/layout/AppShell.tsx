@@ -1,10 +1,11 @@
 import * as DM from '@radix-ui/react-dropdown-menu'
 import {
-  ChartNoAxesCombined, Footprints, Link2, LogOut, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
+  ChartNoAxesCombined, Footprints, Link2, LogOut, ShieldCheck, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '@/auth/AuthProvider'
+import { AjusteDosPasos } from '@/auth/DosPasos'
 import { cn } from '@/lib/utils'
 import { AvisoInstalar } from './AvisoInstalar'
 
@@ -49,10 +50,12 @@ function Marca() {
 function MenuUsuario({ compacto }: { compacto?: boolean }) {
   const { sesion, salir } = useAuth()
   const { oscuro, alternar } = useTema()
+  const [dosPasos, setDosPasos] = useState(false)
   const correo = sesion?.user.email ?? ''
   const inicial = correo.charAt(0).toUpperCase() || '?'
   const item = 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-highlighted:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground'
   return (
+    <>
     <DM.Root>
       <DM.Trigger className={cn('flex cursor-pointer items-center gap-2.5 rounded-xl text-left outline-none hover:bg-muted', compacto ? 'p-1' : 'w-full p-2')}>
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/15 text-sm font-semibold text-accent">{inicial}</span>
@@ -64,6 +67,9 @@ function MenuUsuario({ compacto }: { compacto?: boolean }) {
           <DM.Item className={item} onSelect={(e) => { e.preventDefault(); alternar() }}>
             {oscuro ? <Sun /> : <Moon />} {oscuro ? 'Tema claro' : 'Tema oscuro'}
           </DM.Item>
+          <DM.Item className={item} onSelect={() => setDosPasos(true)}>
+            <ShieldCheck /> Verificación en dos pasos
+          </DM.Item>
           <DM.Separator className="my-1 h-px bg-border" />
           <DM.Item className={cn(item, 'text-danger [&_svg]:text-danger')} onSelect={() => salir()}>
             <LogOut /> Cerrar sesión
@@ -71,6 +77,8 @@ function MenuUsuario({ compacto }: { compacto?: boolean }) {
         </DM.Content>
       </DM.Portal>
     </DM.Root>
+    <AjusteDosPasos open={dosPasos} onClose={() => setDosPasos(false)} />
+    </>
   )
 }
 

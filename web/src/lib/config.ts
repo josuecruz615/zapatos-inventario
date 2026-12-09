@@ -6,4 +6,7 @@ export const SUPABASE_KEY: string = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KE
 export const BUCKET_FOTOS = 'zapatongt-imagenes'
 
 /** Dirección que se le manda a la clienta. El token es el secreto del enlace. */
-export const enlaceCatalogo = (token: string) => `${location.origin}/c/${token}`
+// En producción siempre sale con el dominio de la tienda, aunque la aplicación
+// se abra desde app.zapatongt.com o desde la dirección de Netlify.
+const esProduccion = /(^|\.)zapatongt\.(com|netlify\.app)$/.test(location.hostname)
+export const enlaceCatalogo = (token: string) => `${esProduccion ? 'https://zapatongt.com' : location.origin}/c/${token}`
