@@ -1,9 +1,8 @@
-import { Ban, Copy, ExternalLink, Eye, ImageUp, Link2, Lock, Share2, Trash2 } from 'lucide-react'
+import { Ban, Copy, ExternalLink, Eye, ImageUp, Link2, Share2, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/dialog'
-import { Input, Switch } from '@/components/ui/form'
 import { Badge, Card, Chip, Empty, PageHeader, Segmented, Skeleton } from '@/components/ui/misc'
 import { useCatalogos, useCrearCatalogo, useEliminarCatalogo, useFotosCatalogo, useInventario, useRevocarCatalogo } from '@/lib/api'
 import { enlaceCatalogo } from '@/lib/config'
@@ -55,8 +54,6 @@ export default function Catalogo() {
 
   const [tallas, setTallas] = useState<number[]>([])
   const [horas, setHoras] = useState('2')
-  const [precio, setPrecio] = useState(false)
-  const [etiqueta, setEtiqueta] = useState('')
   const [subir, setSubir] = useState(false)
 
   // Modelos activos con existencia, por talla.
@@ -85,10 +82,9 @@ export default function Catalogo() {
 
   async function crearEnlace() {
     try {
-      const c = await crear.mutateAsync({ tallas, mostrarPrecio: precio, etiqueta, horas: Number(horas) })
+      const c = await crear.mutateAsync({ tallas, mostrarPrecio: false, etiqueta: '', horas: Number(horas) })
       await copiar(enlaceCatalogo(c.token), 'Enlace creado y copiado: pégalo en el chat')
       setTallas([])
-      setEtiqueta('')
     } catch (e) { toast.error(mensajeError(e)) }
   }
 
@@ -131,40 +127,21 @@ export default function Catalogo() {
                 ))}
               </div>
             )}
-            <p className="text-xs text-muted-foreground">
-              {tallas.length
-                ? `La clienta verá ${completos(elegidos)} ${completos(elegidos) === 1 ? 'modelo' : 'modelos'} en talla ${listaTallas(tallas)}.${ocultos ? ` Hay ${ocultos} más con existencia que no se muestran porque les faltan fotos.` : ''}`
-                : 'El número junto a cada talla es cuántos modelos verá la clienta (solo los que tienen sus 4 fotos). Puedes elegir más de una.'}
-            </p>
+            {tallas.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {`La clienta verá ${completos(elegidos)} ${completos(elegidos) === 1 ? 'modelo' : 'modelos'} en talla ${listaTallas(tallas)}.${ocultos ? ` Hay ${ocultos} más con existencia que no se muestran porque les faltan fotos.` : ''}`}
+              </p>
+            )}
           </div>
 
           <div className="grid gap-2">
             <p className="text-sm font-medium">¿Cuánto tiempo funciona el enlace?</p>
             <Segmented value={horas} onChange={setHoras} options={vigencias} className="w-full [&>button]:flex-1" />
-            <p className="text-xs text-muted-foreground">Cuenta desde que lo creas. Al vencer deja de abrir y hay que crear otro.</p>
           </div>
-
-          <Switch checked={precio} onChange={setPrecio} label="Mostrar precios"
-            description="Apagado: solo fotos y talla. El precio lo das tú por mensaje." />
-
-          <label className="grid gap-1.5">
-            <span className="text-sm font-medium">Nota para ti (opcional)</span>
-            <Input value={etiqueta} onChange={(e) => setEtiqueta(e.target.value)} maxLength={120}
-              placeholder="Ej. @usuario que preguntó por talla 22" />
-            <span className="text-xs text-muted-foreground">Solo la ves tú; sirve para saber a quién le mandaste cada enlace.</span>
-          </label>
 
           <Button variant="accent" size="lg" onClick={crearEnlace} loading={crear.isPending} disabled={!tallas.length || completos(elegidos) === 0}>
             <Link2 /> Crear y copiar enlace
           </Button>
-
-          <div className="flex gap-2.5 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">
-            <Lock className="mt-0.5 size-4 shrink-0" />
-            <p>
-              Quien abre el enlace solo ve las fotos, el nombre, la marca, el código y la talla{precio ? ', con el precio' : ''}.
-              Solo aparecen los modelos con sus 4 fotos. No ve costos, cantidades, clientes ni ventas, y no puede entrar a esta aplicación.
-            </p>
-          </div>
         </Card>
 
         <div className="grid gap-3">

@@ -32,7 +32,6 @@ async function cargar(): Promise<CatalogoPublico | null> {
   }
 }
 
-const fHora = new Intl.DateTimeFormat('es-GT', { timeZone: 'America/Guatemala', hour: 'numeric', minute: '2-digit' })
 
 const listaTallas = (ts: number[]) => {
   const t = ts.map(talla)
@@ -195,10 +194,6 @@ function Pagina() {
             </ul>
           )}
 
-          <p className="text-center text-xs text-muted-foreground">
-            La disponibilidad se actualiza sola: si un par se vende, deja de aparecer aquí.
-            <br />Este enlace es temporal: funciona hasta las {fHora.format(new Date(datos.expira))}
-          </p>
           <footer className="grid gap-1 border-t border-border pt-4 text-center text-[11px] leading-relaxed text-muted-foreground">
             <p className="font-medium">© {new Date().getFullYear()} ZAPATON GT. Todos los derechos reservados.</p>
             <p>
