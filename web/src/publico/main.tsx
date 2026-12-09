@@ -12,7 +12,7 @@ import '../index.css'
 const INSTAGRAM = 'https://ig.me/m/zapatongt'
 type Modelo = CatalogoPublico['productos'][number]
 
-const token = /^\/c\/([0-9a-f]{32})\/?$/.exec(location.pathname)?.[1] ?? null
+const token = /^\/c\/([0-9a-f]{32}|tallas?(?:-\d{1,2}(?:\.\d)?){0,3}-[a-hjkmnp-z2-9]{10})\/?$/.exec(location.pathname)?.[1] ?? null
 
 async function cargar(): Promise<CatalogoPublico | null> {
   if (!token) return null
