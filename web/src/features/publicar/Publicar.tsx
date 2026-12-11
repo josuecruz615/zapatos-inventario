@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, ClipboardCopy, Download, ImageDown, Megaphone, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react'
+import { Check, ChevronDown, ClipboardCopy, Download, ImageDown, Megaphone, RefreshCw, Search, Sparkles, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import {
 } from '@/lib/api'
 import { compartir, esIOS, puedeCompartirArchivos } from '@/lib/dispositivo'
 import type { Producto, TextoIg } from '@/lib/types'
-import { cn, hoyGT, mensajeError, talla } from '@/lib/utils'
+import { cn, hoyGT, mensajeError, normalizar, talla } from '@/lib/utils'
 import * as D from './dibujar'
 import { altAnuncio, descripcion, descripcionAnuncio, HASHTAGS, marcaEnTexto, textoPublicidad, type Elegido } from './textos'
 
@@ -59,6 +59,8 @@ export default function Publicar() {
   const [avance, setAvance] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [anotado, setAnotado] = useState(false)
+  const [busca, setBusca] = useState('')
+  const [todos, setTodos] = useState(false)
   const hoy = hoyGT()
 
   const candidatos = useMemo<Candidato[]>(() => {
@@ -196,6 +198,11 @@ export default function Publicar() {
     } catch (e) { toast.error(mensajeError(e)) }
   }
 
+  const visibles = busca.trim()
+    ? candidatos.filter((c) => normalizar(`${c.p.codigo} ${c.p.nombre} ${c.p.marca}`).includes(normalizar(busca.trim())))
+    : todos ? candidatos
+    : [...candidatos.slice(0, 24), ...candidatos.slice(24).filter((c) => seleccion.includes(c.p.id))]
+
   const cargando = inventario.isLoading || fotos.isLoading || ventas.isLoading || ultimas.isLoading || textos.isLoading
   const error = inventario.error || fotos.error || ventas.error || ultimas.error || textos.error
 
@@ -220,8 +227,12 @@ export default function Publicar() {
                 <Segmented value={cuantas} onChange={(v) => { setCuantas(v); setElegidos(null); setResultado(null) }}
                   options={[{ value: '3', label: '3 publicaciones' }, { value: '4', label: '4 publicaciones' }]} />
               </div>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por código, nombre o marca" className="pl-9" type="search" />
+              </div>
               <ul className="grid gap-2 sm:grid-cols-2">
-                {candidatos.slice(0, 24).map((c) => {
+                {visibles.map((c) => {
                   const marcado = seleccion.includes(c.p.id)
                   const reciente = c.dias !== null && c.dias < DIAS_DESCANSO
                   return (
@@ -248,6 +259,10 @@ export default function Publicar() {
                   )
                 })}
               </ul>
+              {!busca && !todos && candidatos.length > 24 && (
+                <Button variant="ghost" onClick={() => setTodos(true)}><ChevronDown /> Ver todos ({candidatos.length})</Button>
+              )}
+              {busca && !visibles.length && <p className="text-sm text-muted-foreground">No hay modelos con ese nombre que tengan existencia y sus 4 fotos.</p>}
             </Card>
 
             {listos.length > 0 && (
