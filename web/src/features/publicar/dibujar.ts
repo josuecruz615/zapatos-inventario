@@ -16,9 +16,13 @@ const INK = '#1c1c1c'
 const GRIS = '#6e6e6e'
 const CREMA = 'rgb(248,242,232)'
 
-const temas = {
-  rojo: { fondo: '/publicar/marco-rojo.webp', chip: 'rgb(240,214,150)', chipTexto: 'rgb(92,8,20)' },
-  verde: { fondo: '/publicar/marco-verde.webp', chip: 'rgb(178,24,42)', chipTexto: '#ffffff' },
+/** Temas de color de las historias (fondos en /public/publicar, hechos por fondos_extra.py). */
+export const temas = {
+  rojo: { nombre: 'Rojo', chip: 'rgb(240,214,150)', chipTexto: 'rgb(92,8,20)', texto: CREMA, sombra: true },
+  verde: { nombre: 'Verde', chip: 'rgb(178,24,42)', chipTexto: '#ffffff', texto: CREMA, sombra: true },
+  azul: { nombre: 'Azul noche', chip: 'rgb(214,222,236)', chipTexto: 'rgb(12,28,70)', texto: '#ffffff', sombra: true },
+  negro: { nombre: 'Negro y dorado', chip: 'rgb(240,214,150)', chipTexto: 'rgb(20,16,10)', texto: '#ffffff', sombra: true },
+  rosa: { nombre: 'Rosa', chip: 'rgb(168,38,82)', chipTexto: '#ffffff', texto: 'rgb(84,24,44)', sombra: false },
 }
 export type Tema = keyof typeof temas
 
@@ -153,16 +157,16 @@ export async function publicacion(foto: Fuente, precio: number) {
 export async function historiaZapato(tema: Tema, post: HTMLCanvasElement | null, tallas: string[]) {
   const t = temas[tema]
   const { c, ctx } = lienzo(1080, 1920)
-  ctx.drawImage(await cargar(t.fondo), 0, 0, 1080, 1920)
+  ctx.drawImage(await cargar(`/publicar/marco-${tema}.webp`), 0, 0, 1080, 1920)
   if (post) tarjeta(ctx, post, 752, 940, 540, 790, 14, 26)
   chips(ctx, 1500, tallas, t.chip, t.chipTexto)
   return c
 }
 
 /** Historia "Nuevos modelos de temporada" con 3 zapatos en tarjetas giradas. */
-export async function historiaCollage(fotos: Fuente[]) {
+export async function historiaCollage(tema: Tema, fotos: Fuente[]) {
   const { c, ctx } = lienzo(1080, 1920)
-  ctx.drawImage(await cargar('/publicar/collage-rojo.webp'), 0, 0, 1080, 1920)
+  ctx.drawImage(await cargar(`/publicar/collage-${tema}.webp`), 0, 0, 1080, 1920)
   const lugares: [number, number, number][] = [[285, 945, -4], [795, 945, 4], [540, 1390, -2]]
   fotos.slice(0, 3).forEach((f, i) => {
     const k = f.width / 1080 // recorte cercano al zapato: (90,120)-(990,960) en una foto de 1080
@@ -199,9 +203,10 @@ export function fotoLimpia(foto: Fuente) {
 }
 
 /** Historia verde del anuncio: los 4 zapatos en tarjetas y "Desde Q…". */
-export async function historiaAnuncio(fotos: Fuente[], desde: number) {
+export async function historiaAnuncio(tema: Tema, fotos: Fuente[], desde: number) {
+  const t = temas[tema]
   const { c, ctx } = lienzo(1080, 1920)
-  ctx.drawImage(await cargar('/publicar/anuncio-verde.webp'), 0, 0, 1080, 1920)
+  ctx.drawImage(await cargar(`/publicar/anuncio-${tema}.webp`), 0, 0, 1080, 1920)
   const lado = 380, gap = 40, b = 12
   fotos.slice(0, 4).forEach((f, i) => {
     const x = 140 + (i % 2) * (lado + gap)
@@ -218,8 +223,8 @@ export async function historiaAnuncio(fotos: Fuente[], desde: number) {
     ctx.drawImage(f, x, y, lado, lado)
     ctx.restore()
   })
-  textoCentrado(ctx, `Desde Q${desde} · Cuotas con Visa y Mastercard`, 540, 1550, `40px ${FUENTE.normal}`, CREMA, true)
-  textoCentrado(ctx, 'Envíos a todo el país', 540, 1608, `40px ${FUENTE.normal}`, CREMA, true)
+  textoCentrado(ctx, `Desde Q${desde} · Cuotas con Visa y Mastercard`, 540, 1550, `40px ${FUENTE.normal}`, t.texto, t.sombra)
+  textoCentrado(ctx, 'Envíos a todo el país', 540, 1608, `40px ${FUENTE.normal}`, t.texto, t.sombra)
   return c
 }
 

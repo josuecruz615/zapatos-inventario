@@ -59,6 +59,8 @@ export default function Publicar() {
   const [avance, setAvance] = useState<string | null>(null)
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [anotado, setAnotado] = useState(false)
+  const [temaZapato, setTemaZapato] = useState<D.Tema>('rojo')
+  const [temaAnuncio, setTemaAnuncio] = useState<D.Tema>('verde')
   const [busca, setBusca] = useState('')
   const [todos, setTodos] = useState(false)
   const hoy = hoyGT()
@@ -147,8 +149,8 @@ export default function Publicar() {
         const nombres = ['1_portada', '2_lado', '3_otro-lado', '4_suela']
         const fotosPost = await Promise.all(posts.map((c, k) => D.aArchivo(c, `${n}_${nombres[k]}.jpg`)))
         const rojas = [
-          await D.aArchivo(await D.historiaZapato('rojo', null, e.tallas), `historia_${n}_FONDO.jpg`),
-          await D.aArchivo(await D.historiaZapato('rojo', posts[0], e.tallas), `historia_${n}_COMPLETA.jpg`),
+          await D.aArchivo(await D.historiaZapato(temaZapato, null, e.tallas), `historia_${n}_FONDO.jpg`),
+          await D.aArchivo(await D.historiaZapato(temaZapato, posts[0], e.tallas), `historia_${n}_COMPLETA.jpg`),
         ]
         publicaciones.push({ e, fotos: fotosPost.map(pieza), rojas: rojas.map(pieza), texto: descripcion(e) })
       }
@@ -158,7 +160,7 @@ export default function Publicar() {
       const fotosMejores = [...portadas].reverse()
       const dia = [
         pieza(await D.aArchivo(await jpg('/publicar/temporada.webp'), '1_historia_temporada.jpg')),
-        pieza(await D.aArchivo(await D.historiaCollage(fotosMejores.slice(0, 3)), '2_historia_collage.jpg')),
+        pieza(await D.aArchivo(await D.historiaCollage(temaZapato, fotosMejores.slice(0, 3)), '2_historia_collage.jpg')),
       ]
 
       setAvance('Anuncio…')
@@ -167,11 +169,11 @@ export default function Publicar() {
         await D.aArchivo(D.anuncioCuadricula(fotosMejores), 'anuncio_1_collage.jpg'),
         ...(await Promise.all(fotosMejores.map((f, k) => D.aArchivo(D.fotoLimpia(f), `anuncio_${k + 2}.jpg`)))),
       ]
-      const verdes = [await D.aArchivo(await D.historiaAnuncio(fotosMejores, desde), 'verde_0_anuncio.jpg')]
+      const verdes = [await D.aArchivo(await D.historiaAnuncio(temaAnuncio, fotosMejores, desde), 'anuncio_historia_0.jpg')]
       for (const [k, e] of mejores.entries()) {
         const post = await D.publicacion(fotosMejores[k], e.precio)
-        verdes.push(await D.aArchivo(await D.historiaZapato('verde', null, e.tallas), `verde_${k + 1}_FONDO.jpg`))
-        verdes.push(await D.aArchivo(await D.historiaZapato('verde', post, e.tallas), `verde_${k + 1}_COMPLETA.jpg`))
+        verdes.push(await D.aArchivo(await D.historiaZapato(temaAnuncio, null, e.tallas), `anuncio_historia_${k + 1}_FONDO.jpg`))
+        verdes.push(await D.aArchivo(await D.historiaZapato(temaAnuncio, post, e.tallas), `anuncio_historia_${k + 1}_COMPLETA.jpg`))
       }
       const comoComprar = pieza(await D.aArchivo(await jpg('/publicar/como-comprar.jpg'), 'como-comprar.jpg'))
 
@@ -299,6 +301,10 @@ export default function Publicar() {
                     </div>
                   )
                 })}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <ElegirTema titulo="Historias de cada zapato y collage" valor={temaZapato} onChange={(t) => { setTemaZapato(t); setResultado(null) }} />
+                  <ElegirTema titulo="Historias del anuncio" valor={temaAnuncio} onChange={(t) => { setTemaAnuncio(t); setResultado(null) }} />
+                </div>
                 <Button variant="accent" size="lg" onClick={generar} loading={!!avance} disabled={!!conMarca.length || !!avance}>
                   <Sparkles /> {avance ?? `Generar ${listos.length} publicaciones, historias y anuncio`}
                 </Button>
@@ -326,7 +332,7 @@ export default function Publicar() {
                   </Seccion>
                 ))}
 
-                <Seccion titulo="Historias de cada zapato" descripcion="FONDO: comparte la publicación encima. COMPLETA: úsala con sticker de enlace.">
+                <Seccion titulo={`Historias de cada zapato (${D.temas[temaZapato].nombre.toLowerCase()})`} descripcion="FONDO: comparte la publicación encima. COMPLETA: úsala con sticker de enlace.">
                   <Galeria piezas={resultado.publicaciones.flatMap((p) => p.rojas)} vertical />
                   <Guardar piezas={resultado.publicaciones.flatMap((p) => p.rojas)} etiqueta="Guardar historias" />
                 </Seccion>
@@ -339,9 +345,9 @@ export default function Publicar() {
                     <Copiar texto={resultado.anuncio.alt} etiqueta="Copiar texto alternativo" />
                     <Copiar texto={resultado.anuncio.publicidad} etiqueta="Copiar texto del anuncio" />
                   </div>
-                  <p className="text-sm font-medium">Historias verdes del anuncio</p>
+                  <p className="text-sm font-medium">Historias del anuncio ({D.temas[temaAnuncio].nombre.toLowerCase()})</p>
                   <Galeria piezas={resultado.anuncio.verdes} vertical />
-                  <Guardar piezas={resultado.anuncio.verdes} etiqueta="Guardar historias verdes" />
+                  <Guardar piezas={resultado.anuncio.verdes} etiqueta="Guardar historias del anuncio" />
                 </Seccion>
 
                 <Seccion titulo="Cómo comprar (opcional)">
@@ -374,6 +380,22 @@ async function jpg(ruta: string) {
   c.height = img.height
   c.getContext('2d')!.drawImage(img, 0, 0)
   return c
+}
+
+function ElegirTema({ titulo, valor, onChange }: { titulo: string; valor: D.Tema; onChange: (t: D.Tema) => void }) {
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="mb-2 text-sm font-medium">{titulo}: <span className="text-muted-foreground">{D.temas[valor].nombre}</span></legend>
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {(Object.keys(D.temas) as D.Tema[]).map((t) => (
+          <button key={t} type="button" onClick={() => onChange(t)} aria-pressed={valor === t} aria-label={D.temas[t].nombre}
+            className={cn('shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition-colors', valor === t ? 'border-accent' : 'border-transparent opacity-80 hover:opacity-100')}>
+            <img src={`/publicar/muestra-${t}.webp`} alt="" className="h-24 w-[54px] object-cover" />
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
 }
 
 function Seccion({ titulo, descripcion: desc, icono: Icono, children }: { titulo: string; descripcion?: string; icono?: typeof Megaphone; children: React.ReactNode }) {
@@ -451,7 +473,7 @@ function DescargarZip({ resultado }: { resultado: Resultado }) {
         rojas.forEach((p) => zip.file(`historias/${p.nombre}`, p.archivo))
       })
       resultado.anuncio.carrusel.forEach((p) => zip.file(`anuncio/${p.nombre}`, p.archivo))
-      resultado.anuncio.verdes.forEach((p) => zip.file(`anuncio/historias-verdes/${p.nombre}`, p.archivo))
+      resultado.anuncio.verdes.forEach((p) => zip.file(`anuncio/historias/${p.nombre}`, p.archivo))
       zip.file('anuncio/texto.txt', `${resultado.anuncio.texto}\n\n--- Texto alternativo ---\n${resultado.anuncio.alt}\n\n=== Para el anuncio ===\n${resultado.anuncio.publicidad}\n`)
       zip.file(resultado.comoComprar.nombre, resultado.comoComprar.archivo)
       const blob = await zip.generateAsync({ type: 'blob' })
