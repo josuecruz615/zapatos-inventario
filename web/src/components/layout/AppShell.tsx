@@ -1,6 +1,6 @@
 import * as DM from '@radix-ui/react-dropdown-menu'
 import {
-  ChartNoAxesCombined, Link2, LogOut, ShieldCheck, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
+  ChartNoAxesCombined, ImagePlay, Link2, LogOut, ShieldCheck, Moon, Package, Plus, Receipt, ShoppingBag, Sun, Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -16,6 +16,7 @@ const enlaces = [
   { to: '/inventario', label: 'Inventario', icon: Package },
   { to: '/clientes', label: 'Clientes', icon: Users },
   { to: '/catalogo', label: 'Catálogo', icon: Link2 },
+  { to: '/publicar', label: 'Publicar', icon: ImagePlay, soloComputadora: true },
 ]
 
 function useTema() {
@@ -45,6 +46,7 @@ function Marca() {
 function MenuUsuario({ compacto }: { compacto?: boolean }) {
   const { sesion, salir } = useAuth()
   const { oscuro, alternar } = useTema()
+  const navegar = useNavigate()
   const [dosPasos, setDosPasos] = useState(false)
   const correo = sesion?.user.email ?? ''
   const inicial = correo.charAt(0).toUpperCase() || '?'
@@ -59,6 +61,9 @@ function MenuUsuario({ compacto }: { compacto?: boolean }) {
       <DM.Portal>
         <DM.Content align="end" sideOffset={6} className="z-50 min-w-56 animate-in rounded-xl border border-border bg-card p-1 shadow-lg">
           <DM.Label className="truncate px-2 py-1.5 text-xs text-muted-foreground">{correo}</DM.Label>
+          <DM.Item className={cn(item, 'lg:hidden')} onSelect={() => navegar('/publicar')}>
+            <ImagePlay /> Publicar en Instagram
+          </DM.Item>
           <DM.Item className={item} onSelect={(e) => { e.preventDefault(); alternar() }}>
             {oscuro ? <Sun /> : <Moon />} {oscuro ? 'Tema claro' : 'Tema oscuro'}
           </DM.Item>
@@ -118,7 +123,7 @@ export function AppShell() {
       {!enVenta && (
         <nav aria-label="Principal" className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/90 backdrop-blur lg:hidden">
           <div className="px-safe grid h-16 grid-cols-6">
-            {enlaces.map(({ to, label, icon: Icon, end }) => to === '/ventas/nueva' ? (
+            {enlaces.filter((e) => !e.soloComputadora).map(({ to, label, icon: Icon, end }) => to === '/ventas/nueva' ? (
               <button key={to} type="button" onClick={() => navegar(to)} aria-label="Nueva venta" className="grid cursor-pointer place-items-center">
                 <span className="grid size-12 -translate-y-3 place-items-center rounded-2xl bg-accent text-accent-foreground shadow-lg shadow-accent/30">
                   <Plus className="size-6" />

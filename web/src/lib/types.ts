@@ -162,3 +162,16 @@ export type PreviaConteo = {
   producto_talla_id: number; producto_id: number; codigo: string; nombre: string; imagen_url: string | null
   talla: number; sistema: number; contado: number; movido_despues: number; final: number
 }
+
+/** Textos de Instagram de un modelo (sin marca ni nombre comercial). */
+export type TextoIg = {
+  producto_id: number
+  titulo: string
+  emoji: string | null
+  detalle: string | null
+  alt: string | null
+  hashtags: string | null
+}
+
+/** Última vez que se publicó cada modelo en Instagram. */
+export type UltimaPublicacion = { producto_id: number; ultima_publicacion: string; veces: number }

@@ -43,6 +43,8 @@ Las existencias y las ventas **solo** cambian por estas funciones; la escritura 
 10. `..._catalogo_solo_4_fotos_y_horas.sql` — el catálogo público solo devuelve modelos con sus 4 fotos; los enlaces duran 6 horas como máximo (2 por defecto); las tablas y la función del sistema anterior quedan sin permisos para la API.
 11. `..._catalogo_con_nombre_marca_codigo.sql` — el catálogo público también devuelve nombre, marca y código de cada modelo.
 12. `..._seguridad_dos_pasos_y_almacenamiento.sql` — `es_miembro()` exige el código de dos pasos (nivel aal2) a las cuentas que lo activaron; el bucket de fotos solo acepta imágenes de hasta 20 MB.
+13. `..._catalogo_enlace_corto.sql` — enlaces de catálogo cortos y legibles.
+14. `..._publicaciones_instagram.sql` — `publicaciones` (qué modelo se publicó en Instagram y qué día, con el precio usado; una por modelo y día), `producto_textos_ig` (título, emoji, detalle, texto alternativo y hashtags de cada modelo, siempre sin marca) y la vista `v_ultima_publicacion`. Solo miembros. Se cargaron las publicaciones del 7, 8, 9 y 11 de diciembre de 2026.
 
 Los nombres de archivo coinciden con las versiones registradas en Supabase (aplicadas el 2026-11-26). Datos copiados ese mismo día.
 

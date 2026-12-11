@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Boxes, CalendarDays, PackagePlus, Receipt, ShoppingBag, UserPlus, Wallet } from 'lucide-react'
+import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, Boxes, CalendarDays, ImagePlay, PackagePlus, Receipt, ShoppingBag, UserPlus, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
@@ -65,6 +65,7 @@ export default function Inicio() {
           <h1 className="text-2xl font-semibold tracking-tight">{saludo()}{nombre ? `, ${nombre}` : ''}</h1>
         </div>
         <div className="hidden gap-2 sm:flex">
+          <Link to="/publicar"><Button variant="outline"><ImagePlay /> Publicar</Button></Link>
           <Link to="/clientes?nuevo=1"><Button variant="outline"><UserPlus /> Cliente</Button></Link>
           <Link to="/inventario?nuevo=1"><Button variant="outline"><PackagePlus /> Producto</Button></Link>
           <Link to="/ventas/nueva"><Button variant="accent"><ShoppingBag /> Nueva venta</Button></Link>

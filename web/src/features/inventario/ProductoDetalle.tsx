@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, useConfirm } from '@/components/ui/dialog'
 import { Input, Stepper } from '@/components/ui/form'
 import { Badge, Empty, FotoProducto, Segmented, Skeleton } from '@/components/ui/misc'
-import { useActualizarProducto, useEliminarProducto, useGuardarTallas, useMovimientos, useVentasDeProducto } from '@/lib/api'
+import { useActualizarProducto, useEliminarProducto, useGuardarTallas, useMovimientos, useUltimasPublicaciones, useVentasDeProducto } from '@/lib/api'
 import type { Movimiento, Producto } from '@/lib/types'
 import { compartir, fotoComoArchivo } from '@/lib/dispositivo'
 import { cn, fecha, fechaHora, mensajeError, q, talla } from '@/lib/utils'
@@ -82,6 +82,7 @@ ${disponibles.length ? `Tallas disponibles: ${disponibles.join(', ')}` : 'Agotad
             <div className="flex flex-wrap gap-2">
               {!p.activo && <Badge tone="neutral"><Archive /> Archivado</Badge>}
               <Badge tone={p.existencia_total ? 'success' : 'danger'}>{p.existencia_total} pares en existencia</Badge>
+              <UltimaPublicacion productoId={p.id} />
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-muted-foreground">Precio</dt><dd className="tabular text-lg font-semibold">{q(p.precio)}</dd></div>
@@ -248,5 +249,17 @@ function VentasProducto({ productoId }: { productoId: number }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Última vez que el modelo salió en Instagram (se anota desde "Publicar"). */
+function UltimaPublicacion({ productoId }: { productoId: number }) {
+  const { data } = useUltimasPublicaciones()
+  const u = data?.get(productoId)
+  if (!data) return null
+  return (
+    <Badge tone={u ? 'accent' : 'outline'}>
+      {u ? `Publicado en Instagram: ${fecha(`${u.ultima_publicacion}T12:00:00-06:00`)}${u.veces > 1 ? ` (${u.veces} veces)` : ''}` : 'Nunca publicado en Instagram'}
+    </Badge>
   )
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BUCKET_FOTOS, supabase } from './supabase'
 import type {
-  Catalogo, Cliente, Conteo, ConteoLinea, ProductoFoto, ConteoTalla, ItemCarrito, Movimiento, PreviaConteo, Producto, ResumenConteo, ResumenMes, Venta, VentaItem, VentasPorProducto,
+  Catalogo, Cliente, Conteo, ConteoLinea, ProductoFoto, ConteoTalla, ItemCarrito, Movimiento, PreviaConteo, Producto, ResumenConteo, ResumenMes, TextoIg, UltimaPublicacion, Venta, VentaItem, VentasPorProducto,
 } from './types'
 
 /** PostgREST devuelve máximo 1000 filas por consulta: esta función pagina hasta traer todo. */
@@ -618,5 +618,53 @@ export function useCancelarConteo(conteoId: number) {
       qc.invalidateQueries({ queryKey: clavesConteo.lista })
       qc.invalidateQueries({ queryKey: clavesConteo.uno(conteoId) })
     },
+  })
+}
+
+// ---------------------------------------------------------------- Publicaciones de Instagram
+export const clavesPublicar = {
+  textos: ['textos-ig'] as const,
+  ultimas: ['ultima-publicacion'] as const,
+}
+
+export function useTextosIg() {
+  return useQuery({
+    queryKey: clavesPublicar.textos,
+    queryFn: async () => {
+      const filas = await traerTodo<TextoIg>((a, b) =>
+        supabase.from('producto_textos_ig').select('producto_id, titulo, emoji, detalle, alt, hashtags').order('producto_id').range(a, b) as never)
+      return new Map(filas.map((t) => [t.producto_id, t]))
+    },
+  })
+}
+
+/** Última fecha (AAAA-MM-DD, día de Guatemala) en que se publicó cada modelo. */
+export function useUltimasPublicaciones() {
+  return useQuery({
+    queryKey: clavesPublicar.ultimas,
+    queryFn: async () => {
+      const filas = await traerTodo<UltimaPublicacion>((a, b) =>
+        supabase.from('v_ultima_publicacion').select('*').order('producto_id').range(a, b) as never)
+      return new Map(filas.map((u) => [u.producto_id, u]))
+    },
+  })
+}
+
+/** Guarda los textos de Instagram de varios modelos. */
+export async function guardarTextosIg(textos: TextoIg[]) {
+  if (!textos.length) return
+  const { error } = await supabase.from('producto_textos_ig').upsert(textos, { onConflict: 'producto_id' })
+  if (error) throw error
+}
+
+/** Anota que estos modelos se publicaron hoy (si ya estaban anotados hoy, se actualiza el precio). */
+export function useRegistrarPublicaciones() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (filas: { producto_id: number; precio: number; fecha: string }[]) => {
+      const { error } = await supabase.from('publicaciones').upsert(filas, { onConflict: 'producto_id,fecha' })
+      if (error) throw error
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: clavesPublicar.ultimas }),
   })
 }

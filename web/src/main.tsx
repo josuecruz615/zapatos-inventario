@@ -18,6 +18,7 @@ const Ventas = lazy(() => import('./features/ventas/Ventas'))
 const NuevaVenta = lazy(() => import('./features/ventas/NuevaVenta'))
 const EditarVenta = lazy(() => import('./features/ventas/EditarVenta'))
 const Catalogo = lazy(() => import('./features/catalogo/Catalogo'))
+const Publicar = lazy(() => import('./features/publicar/Publicar'))
 const Clientes = lazy(() => import('./features/clientes/Clientes'))
 const ValidarMarcas = lazy(() => import('./features/validacion/ValidarMarcas'))
 const Conteo = lazy(() => import('./features/validacion/Conteo'))
@@ -69,6 +70,7 @@ const router = createBrowserRouter([
         { path: 'ventas/:id/editar', element: conSuspense(<EditarVenta />) },
         { path: 'clientes', element: conSuspense(<Clientes />) },
         { path: 'catalogo', element: conSuspense(<Catalogo />) },
+        { path: 'publicar', element: conSuspense(<Publicar />) },
         { path: '*', element: <ErrorPagina /> },
       ] },
     ],
